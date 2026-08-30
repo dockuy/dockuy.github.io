@@ -56,7 +56,7 @@ The easiest way to install and run Dockuy as a background **systemd service** on
 
 ### One-Line Command:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/aspeyredfellow/Dockuy/main/install.sh | sudo bash
+curl -fsSL https://dockuy.github.io/install.sh | sudo bash
 ```
 
 ### Or using local `install.sh`:
