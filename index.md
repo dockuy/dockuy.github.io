@@ -11,6 +11,11 @@ No database, no complex setup, just single-password access directly connected to
 [![GitHub Stars](https://img.shields.io/github/stars/aspeyredfellow/Dockuy?style=social)](https://github.com/aspeyredfellow/Dockuy)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
+<div class="install-banner">
+  <p>⚡ <strong>Quick One-Line Install (Linux Systemd Service)</strong></p>
+  <code>curl -fsSL https://raw.githubusercontent.com/aspeyredfellow/Dockuy/main/install.sh | sudo bash</code>
+</div>
+
 ---
 
 <h2 id="why">💡 Why Dockuy?</h2>
@@ -45,90 +50,70 @@ No database, no complex setup, just single-password access directly connected to
 
 ---
 
-<h2 id="quick-start">🚀 Quick Start</h2>
+<h2 id="install">⚡ Automatic Installation (Recommended)</h2>
 
-Follow these 4 simple steps to run Dockuy on your local machine or server:
+The easiest way to install and run Dockuy as a background **systemd service** on any Linux server (Ubuntu, Debian, Fedora, Arch, CentOS):
 
-### 1. Clone & Install Dependencies
+### One-Line Command:
+```bash
+curl -fsSL https://raw.githubusercontent.com/aspeyredfellow/Dockuy/main/install.sh | sudo bash
+```
+
+### Or using local `install.sh`:
+```bash
+sudo bash install.sh
+```
+
+The script will automatically:
+1. Detect and install Node.js & Git if missing.
+2. Clone Dockuy into `/opt/dockuy`.
+3. Prompt you for custom port and password (hashes it securely).
+4. Register and start **`dockuy.service`** with `systemd` to run on boot.
+
+---
+
+<h2 id="service">⚙️ Managing the Dockuy Service</h2>
+
+Once installed via the script, you can manage Dockuy using standard `systemctl` commands:
 
 ```bash
+# Check service status
+sudo systemctl status dockuy
+
+# Start service
+sudo systemctl start dockuy
+
+# Stop service
+sudo systemctl stop dockuy
+
+# Restart service
+sudo systemctl restart dockuy
+
+# View live real-time logs
+sudo journalctl -u dockuy -f
+```
+
+---
+
+<h2 id="manual-install">🛠️ Manual Installation (Alternative)</h2>
+
+If you prefer running Dockuy manually without systemd:
+
+```bash
+# 1. Clone repository
 git clone https://github.com/aspeyredfellow/Dockuy.git
 cd Dockuy
+
+# 2. Install dependencies
 npm install
-```
 
-### 2. Generate Password Hash
+# 3. Generate password hash
+npm run hash "YourStrongPassword"
 
-Dockuy requires a secure bcrypt hash for the login password:
-
-```bash
-npm run hash "YourStrongPasswordHere"
-```
-> Copy the generated hash string (e.g., `$2b$10$...`).
-
-### 3. Setup Environment (`.env`)
-
-Create a `.env` file in the root directory of your Dockuy project:
-
-```env
+# 4. Create .env file
+cat << 'EOF' > .env
 PORT=3000
 NODE_ENV=production
 PASSWORD_HASH="$2b$10$YourGeneratedHashHere"
 JWT_SECRET="your-random-secret-key"
 DOCKER_HOST="/var/run/docker.sock"
-```
-
-> **Windows Users**: If running Docker Desktop natively on Windows, set `DOCKER_HOST="//./pipe/docker_engine"`.
-
-### 4. Launch Dockuy
-
-```bash
-npm start
-```
-
-For development mode (with auto-reload):
-```bash
-npm run dev
-```
-
-Open your browser at **`http://localhost:3000`** and log in with your password.
-
----
-
-<h2 id="config">⚙️ Environment Variables</h2>
-
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `PORT` | `3000` | Server listening port |
-| `PASSWORD_HASH` | *(Required)* | Bcrypt hash of your login password |
-| `JWT_SECRET` | `dockuy-super-secret-key-change-this` | Secret key for JWT session tokens |
-| `DOCKER_HOST` | `/var/run/docker.sock` | Path to Docker socket or TCP address |
-| `NODE_ENV` | `development` | Runtime mode (`development` / `production`) |
-| `RATE_LIMIT_MAX` | `100` | Max API requests per 15 minutes per IP |
-| `LOGIN_RATE_LIMIT_MAX` | `5` | Max failed login attempts per 15 minutes |
-
----
-
-<h2 id="structure">📂 Project Structure</h2>
-
-```text
-Dockuy/
-├── src/
-│   ├── config/          # Environment configuration (.env)
-│   ├── controllers/     # Route logic (auth, containers, images)
-│   ├── middleware/      # Auth & rate limit guards
-│   ├── public/          # Static assets (Tailwind styles + client JS)
-│   ├── routes/          # Express route definitions
-│   ├── services/        # Dockerode service wrapper
-│   ├── views/           # EJS views & UI templates
-│   ├── app.js           # Express app setup
-│   └── server.js        # Server entry point
-├── package.json
-└── README.md
-```
-
----
-
-<h2 id="license">📜 License</h2>
-
-This project is licensed under the **MIT License** — free and open source for both personal and commercial use.
